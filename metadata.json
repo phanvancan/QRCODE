@@ -1,0 +1,6 @@
+{
+  "name": "QR Ngân Hàng",
+  "description": "Giao diện chọn và phóng to 3 mã QR chuyển khoản ngân hàng trên nền trắng tối ưu quét mã.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
