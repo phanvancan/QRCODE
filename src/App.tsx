@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
-import {Check, Copy, Maximize2, X} from 'lucide-react';
+import QRCode from 'qrcode';
+import {Check, Copy, Download, Maximize2, X} from 'lucide-react';
 import {QrSvg} from './components/QrSvg';
 import {BANK_QR_CODES, type BankQrItem} from './data/bankQrCodes';
 
@@ -62,6 +63,20 @@ export default function App() {
     }
   };
 
+  const handleDownloadQr = async (item: BankQrItem) => {
+    const dataUrl = await QRCode.toDataURL(item.qrPayload, {
+      errorCorrectionLevel: 'M',
+      margin: 4,
+      width: 1024,
+    });
+    const link = document.createElement('a');
+    link.href = dataUrl;
+    link.download = `${item.codeLabel.replace(/\s+/g, '-').toLowerCase()}-${item.bankName.replace(/\s+/g, '-').toLowerCase()}.png`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
+
   return (
     <div
       className={`min-h-screen transition-colors duration-200 ${
@@ -91,12 +106,16 @@ export default function App() {
           className="grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-8"
         >
           {BANK_QR_CODES.map((item) => (
-            <button
+            <article
               key={item.id}
-              type="button"
-              onClick={(event) => handleOpenPopup(item, event.currentTarget)}
-              className="group flex w-full cursor-pointer flex-col rounded-2xl border border-slate-700/80 bg-slate-800/90 p-6 text-left transition-[transform,border-color,background-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-sky-400/70 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 active:translate-y-0"
+              className="group flex w-full flex-col rounded-2xl border border-slate-700/80 bg-slate-800/90 p-6 text-left transition-[transform,border-color,background-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-sky-400/70 hover:bg-slate-800"
             >
+              <button
+                type="button"
+                onClick={(event) => handleOpenPopup(item, event.currentTarget)}
+                className="flex w-full cursor-pointer flex-col text-left focus-visible:outline-none"
+                aria-label={`Mở ${item.codeLabel} của ${item.bankName}`}
+              >
               <div className="mb-5 flex items-baseline justify-between gap-4">
                 <div>
                   <span className="block font-mono text-xs font-medium tracking-wide text-slate-400">
@@ -139,7 +158,17 @@ export default function App() {
               <span className="mt-5 inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-slate-900/80 px-4 py-2.5 text-sm font-medium text-slate-100 transition-colors duration-200 group-hover:bg-sky-600 group-hover:text-white">
                 Bấm để mở {item.codeLabel}
               </span>
-            </button>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleDownloadQr(item)}
+                className="mt-3 inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-sky-500/50 bg-sky-500/10 px-4 py-2.5 text-sm font-medium text-sky-300 transition-colors duration-150 hover:bg-sky-500 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+              >
+                <Download className="h-4 w-4" />
+                Tải ảnh QR
+              </button>
+            </article>
           ))}
         </section>
       </main>
@@ -199,6 +228,15 @@ export default function App() {
             </div>
 
             <div className="mt-6 flex w-full flex-col gap-3 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => handleDownloadQr(selectedQr)}
+                className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-sky-300 bg-sky-50 px-4 py-2.5 text-sm font-medium text-sky-700 transition-colors duration-150 hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 whitespace-nowrap"
+              >
+                <Download className="h-4 w-4" />
+                Tải ảnh QR
+              </button>
+
               <button
                 type="button"
                 onClick={() => handleCopyAccount(selectedQr)}
